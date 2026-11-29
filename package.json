@@ -7,6 +7,7 @@
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "typecheck": "tsc --noEmit",
+    "test": "node tests/conquest-proxy.mjs",
     "db:local": "wrangler d1 migrations apply user-management --local",
     "db:remote": "wrangler d1 migrations apply user-management --remote"
   },

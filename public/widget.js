@@ -175,11 +175,11 @@
       const loading = document.createElement("p");loading.textContent="Loading your games…";
       conquestList.append(loading);
       try {
-        const response = await fetch("https://conquest.shauryaswebsites.com/api/account/worlds", {
+        const response = await fetch(apiRoot + "/api/conquest/worlds", {
           credentials:"include",cache:"no-store"
         });
-        if (!response.ok) throw new Error("Could not load your saved games.");
         const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not load your saved games.");
         if (generation !== conquestGeneration || !memberData) return;
         conquestList.replaceChildren();
         const worlds = Array.isArray(data.worlds) ? data.worlds : [];
@@ -199,11 +199,11 @@
         all.href = "https://conquest.shauryaswebsites.com/?my-worlds=1";
         all.textContent = "Open Crown & Conquest ↗";
         conquestList.append(all);
-      } catch {
+      } catch (failure) {
         if (generation !== conquestGeneration) return;
         conquestList.replaceChildren();
         const error = document.createElement("p");
-        error.textContent = "Saved games are unavailable right now.";
+        error.textContent = failure instanceof Error ? failure.message : "Saved games could not be reached. Please try again.";
         conquestList.append(error);
         const link = document.createElement("a");
         link.href = "https://conquest.shauryaswebsites.com/?my-worlds=1";

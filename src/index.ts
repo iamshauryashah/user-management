@@ -1,3 +1,4 @@
+import { handleConquest } from "./conquest";
 import { makeAuth, type Env } from "./auth";
 import { handleAdmin } from "./admin";
 import { adminHtml } from "./admin-page";
@@ -41,7 +42,7 @@ export default {
         "Access-Control-Allow-Origin": origin,
         "Access-Control-Allow-Credentials": "true",
         "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-        "Access-Control-Allow-Headers": "Content-Type",
+        "Access-Control-Allow-Headers": "Content-Type, If-None-Match",
         "Access-Control-Max-Age": "600",
         "Vary": "Origin"
       } });
@@ -56,6 +57,10 @@ export default {
     }
 
     const auth = makeAuth(env);
+    if (url.pathname.startsWith("/api/conquest/")) {
+      if (request.method === "POST" && !origin) return json({ error: "Trusted origin required" }, 403);
+      return cors(await handleConquest(request, () => auth.api.getSession({ headers: request.headers }), env.CONQUEST));
+    }
     if (url.pathname.startsWith("/api/admin/")) {
       // Never expose the admin API via cross-origin JavaScript.
       if (request.headers.get("Origin") && request.headers.get("Origin") !== new URL(env.BETTER_AUTH_URL).origin) {

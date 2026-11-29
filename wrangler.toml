@@ -16,3 +16,7 @@ migrations_dir = "migrations"
 directory = "./public"
 binding = "ASSETS"
 run_worker_first = true
+
+[[services]]
+binding = "CONQUEST"
+service = "conquest-game"
