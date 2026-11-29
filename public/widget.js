@@ -192,7 +192,7 @@
           if (typeof world.code !== "string" || !/^[A-HJ-NP-Z2-9]{8}$/.test(world.code)) continue;
           const item = document.createElement("a");
           item.href = "https://conquest.shauryaswebsites.com/?my-worlds=1";
-          item.textContent = (typeof world.name === "string" ? world.name : "Kingdom") + " · " + world.code;
+          item.textContent = (typeof world.name === "string" ? world.name : "Kingdom");
           conquestList.append(item);
         }
         const all = document.createElement("a");
