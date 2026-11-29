@@ -1,6 +1,7 @@
+import { applicationIdentity, type PlatformSession } from "./application-access.ts";
 // Keep game access on the same authenticated origin as the shared login widget.
 // The destination and routes are fixed; callers cannot proxy arbitrary requests.
-export async function handleConquest(request: Request, getSession: () => Promise<unknown>, service?: Fetcher): Promise<Response> {
+export async function handleConquest(request: Request, getSession: () => Promise<PlatformSession>, service?: Fetcher): Promise<Response> {
   const json=(data:unknown,status:number)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
   const path=new URL(request.url).pathname.slice('/api/conquest'.length);
   const listing=path==='/worlds';
@@ -8,8 +9,9 @@ export async function handleConquest(request: Request, getSession: () => Promise
   if(!listing&&!world)return json({error:'Endpoint not found.'},404);
   const method=listing||!world?.[1]?'GET':'POST';
   if(request.method!==method)return json({error:'Method not allowed.'},405);
-  if(!await getSession())return json({error:'Please log in again to load your saved games.'},401);
-  const headers=new Headers({'Cookie':request.headers.get('Cookie')||''});
+  const headers=await applicationIdentity(getSession);
+  if(!headers)return json({error:'Please log in again to load your saved games.'},401);
+  if(!service)return json({error:'Saved games service is not configured.'},503);
   const revision=request.headers.get('If-None-Match');if(revision)headers.set('If-None-Match',revision);
   let body:Uint8Array<ArrayBuffer>|undefined;
   if(method==='POST'){
@@ -20,7 +22,7 @@ export async function handleConquest(request: Request, getSession: () => Promise
     headers.set('Content-Type','application/json');
   }
   try{
-    const send=service?service.fetch.bind(service):fetch;
+    const send=service.fetch.bind(service);
     const response=await send('https://conquest.shauryaswebsites.com/api/'+(listing?'account/worlds':path.slice(1)),{method,headers,body,redirect:'error',signal:AbortSignal.timeout(10000)});
     const resultHeaders=new Headers({'Cache-Control':'no-store','Content-Type':'application/json','X-Content-Type-Options':'nosniff'});
     return new Response(response.body,{status:response.status,headers:resultHeaders});

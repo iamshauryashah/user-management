@@ -20,3 +20,4 @@ run_worker_first = true
 [[services]]
 binding = "CONQUEST"
 service = "conquest-game"
+entrypoint = "AuthenticatedGame"

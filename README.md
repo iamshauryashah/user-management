@@ -144,3 +144,11 @@ Admins can edit each role's permission using `GET /api/admin/features` and `POST
 The UI disables the Auto-ready configuration button for ineligible accounts with a native hover tooltip **Upgrade to Premium**. Stopping an already active timer remains possible for account safety.
 
 **Operational note:** Previously scheduled Auto-ready timers are not automatically cancelled on entitlement changes; revocation blocks new/updated activation. A follow-up timer-owner linkage and revocation check is required for immediate cancellation of existing scheduled timers.
+
+## Shared login for application services
+
+The common authenticator is the existing Better Auth service at `auth.shauryaswebsites.com`, created by `makeAuth`. The shared account widget, session cookies, signup, login and logout remain owned by this service.
+
+`src/application-access.ts` converts the session verified by that same authenticator into the minimal platform identity for a private application service binding. It does not implement another authenticator. Application adapters such as `src/conquest.ts` handle route mapping; they do not validate passwords or sessions themselves. The `CONQUEST` binding targets the private `AuthenticatedGame` entrypoint. Only verified user ID and avatar metadata are passed; cookies and credentials are never passed to the game. There is no game-to-auth callback.
+
+Applications own their game records and authorization. Public application endpoints must not trust client-supplied identity headers. Conquest's public Worker serves assets and health; multiplayer API access is exclusively through the common account service.
