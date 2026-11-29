@@ -11,6 +11,7 @@ export const PAGE_CATALOG = [
   { key:"message-board", name:"Message Board", url:"https://secret.shauryaswebsites.com/" },
   { key:"race", name:"Race to Whitehouse", url:"https://race.shauryaswebsite.com/" },
   { key:"about", name:"About Me", url:"https://hello.shauryaswebsite.com/" },
+  { key:"conquest", name:"Conquest", url:"https://conquest.shauryaswebsites.com/" },
   { key:"admin", name:"Admin Dashboard", url:"https://auth.shauryaswebsites.com/admin" }
 ] as const;
 export type PageKey = (typeof PAGE_CATALOG)[number]["key"];
