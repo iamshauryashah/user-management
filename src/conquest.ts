@@ -23,7 +23,7 @@ export async function handleConquest(request: Request, getSession: () => Promise
   }
   try{
     const send=service.fetch.bind(service);
-    const response=await send('https://conquest.shauryaswebsites.com/api/'+(listing?'account/worlds':path.slice(1)),{method,headers,body,redirect:'error',signal:AbortSignal.timeout(10000)});
+    const response=await send('https://conquest.shauryaswebsites.com/api/'+(listing?'account/worlds':path.slice(1)),{method,headers,body,redirect:'manual',signal:AbortSignal.timeout(10000)});
     const resultHeaders=new Headers({'Cache-Control':'no-store','Content-Type':'application/json','X-Content-Type-Options':'nosniff'});
     return new Response(response.body,{status:response.status,headers:resultHeaders});
   }catch{return json({error:'Saved games could not be reached. Please try again.'},503);}
