@@ -53,6 +53,7 @@ export function makeAuth(env: Env) {
       "https://www.shauryaswebsites.com",
       "https://shauryaswebsite.com",
       "https://www.shauryaswebsite.com",
+      "https://conquest.shauryaswebsites.com",
       "https://gerry.shauryaswebsite.com",
       "https://gerry.shauryaswebsites.com",
       "https://midterm-uj.shauryaswebsite.com",
