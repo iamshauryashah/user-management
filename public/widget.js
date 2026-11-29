@@ -62,6 +62,7 @@
       .notice{font-size:12px;line-height:1.45;color:#ffb0b0;margin:11px 0 0}.notice:empty{display:none}
       .member-email{color:var(--muted);font-size:12px;overflow-wrap:anywhere;margin:0 0 10px}
       .admin-link{display:block;padding:10px 0;color:var(--accent);font-size:13px;text-decoration:none;font-weight:700}.admin-link:hover{text-decoration:underline}
+      .conquest-toggle{display:block;width:100%;border:0;border-bottom:1px solid var(--edge);background:none;color:var(--accent);text-align:left;padding:10px 0;font-size:13px;font-weight:700}.conquest-list{padding:5px 0 11px}.conquest-list a{display:block;padding:8px 0;color:var(--text);font-size:12px;text-decoration:none;overflow-wrap:anywhere}.conquest-list a:hover{text-decoration:underline}.conquest-list p{font-size:12px;color:var(--muted);line-height:1.5;margin:8px 0}
       @media(max-width:480px){.panel{padding:18px}}
       @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
     </style>
@@ -78,7 +79,7 @@
         </form><p class="notice" role="status" aria-live="polite"></p>
       </div>
       <div class="member" hidden>
-        <h2 class="member-name"></h2><p class="member-email"></p><a class="admin-link" href="https://auth.shauryaswebsites.com/admin" target="_blank" rel="noopener noreferrer" hidden>Manage users ↗</a><a class="admin-link saved-maps-link" href="https://gerry.shauryaswebsites.com/?maps=1">My Gerry maps ↗</a><button class="submit logout" type="button">Log out</button>
+        <h2 class="member-name"></h2><p class="member-email"></p><a class="admin-link" href="https://auth.shauryaswebsites.com/admin" target="_blank" rel="noopener noreferrer" hidden>Manage users ↗</a><a class="admin-link saved-maps-link" href="https://gerry.shauryaswebsites.com/?maps=1">My Gerry maps ↗</a><div class="conquest-worlds"><button class="conquest-toggle" type="button" aria-expanded="false">Crown &amp; Conquest games</button><div class="conquest-list" hidden></div></div><button class="submit logout" type="button">Log out</button>
         <p class="notice" role="status" aria-live="polite"></p>
       </div>
     </section>`;
@@ -166,8 +167,62 @@
       if (!response.ok) throw new Error(value.message || value.error || "Please try again.");
       return value;
     }
+    const conquestToggle = $(".conquest-toggle"), conquestList = $(".conquest-list");
+    let conquestGeneration = 0;
+    async function loadConquestWorlds() {
+      const generation = ++conquestGeneration;
+      conquestList.replaceChildren();
+      const loading = document.createElement("p");loading.textContent="Loading your games…";
+      conquestList.append(loading);
+      try {
+        const response = await fetch("https://conquest.shauryaswebsites.com/api/account/worlds", {
+          credentials:"include",cache:"no-store"
+        });
+        if (!response.ok) throw new Error("Could not load your saved games.");
+        const data = await response.json();
+        if (generation !== conquestGeneration || !memberData) return;
+        conquestList.replaceChildren();
+        const worlds = Array.isArray(data.worlds) ? data.worlds : [];
+        if (!worlds.length) {
+          const empty = document.createElement("p");
+          empty.textContent="No saved games yet. Create a multiplayer kingdom in Conquest.";
+          conquestList.append(empty);
+        }
+        for (const world of worlds) {
+          if (typeof world.code !== "string" || !/^[A-HJ-NP-Z2-9]{8}$/.test(world.code)) continue;
+          const item = document.createElement("a");
+          item.href = "https://conquest.shauryaswebsites.com/?my-worlds=1";
+          item.textContent = (typeof world.name === "string" ? world.name : "Kingdom") + " · " + world.code;
+          conquestList.append(item);
+        }
+        const all = document.createElement("a");
+        all.href = "https://conquest.shauryaswebsites.com/?my-worlds=1";
+        all.textContent = "Open Crown & Conquest ↗";
+        conquestList.append(all);
+      } catch {
+        if (generation !== conquestGeneration) return;
+        conquestList.replaceChildren();
+        const error = document.createElement("p");
+        error.textContent = "Saved games are unavailable right now.";
+        conquestList.append(error);
+        const link = document.createElement("a");
+        link.href = "https://conquest.shauryaswebsites.com/?my-worlds=1";
+        link.textContent = "Open Crown & Conquest ↗";
+        conquestList.append(link);
+      }
+    }
+    conquestToggle.addEventListener("click", () => {
+      const expanded=conquestToggle.getAttribute("aria-expanded") === "true";
+      conquestToggle.setAttribute("aria-expanded",String(!expanded));
+      conquestList.hidden=expanded;
+      if (!expanded && memberData) void loadConquestWorlds();
+    });
     function paint(user) {
       memberData = user;
+      ++conquestGeneration;
+      conquestList.hidden = true;
+      conquestToggle.setAttribute("aria-expanded","false");
+      conquestList.replaceChildren();
       member.hidden = !user;
       guest.hidden = !!user;
       if (user) trigger.textContent = (user.avatarName || user.email || "?").charAt(0).toUpperCase();
