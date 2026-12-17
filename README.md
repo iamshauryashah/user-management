@@ -152,3 +152,16 @@ The common authenticator is the existing Better Auth service at `auth.shauryaswe
 `src/application-access.ts` converts the session verified by that same authenticator into the minimal platform identity for a private application service binding. It does not implement another authenticator. Application adapters such as `src/conquest.ts` handle route mapping; they do not validate passwords or sessions themselves. The `CONQUEST` binding targets the private `AuthenticatedGame` entrypoint. Only verified user ID and avatar metadata are passed; cookies and credentials are never passed to the game. There is no game-to-auth callback.
 
 Applications own their game records and authorization. Public application endpoints must not trust client-supplied identity headers. Conquest's public Worker serves assets and health; multiplayer API access is exclusively through the common account service.
+
+## Platform standard: enforce Page Access at the Worker boundary
+
+Every application **must** check the centrally stored page policy before serving protected HTML, static assets, or application APIs. Hiding a tile in the landing page or shared launcher is not authorization. The authoritative policy is `GET /api/page-access/{page_key}` from the `user-management` Worker, using the visitor's session cookie. The page keys come from `src/page-catalog.ts`.
+
+- Bind `AUTH_SERVICE` to the `user-management` Worker; use a Cloudflare **service binding**, not a browser-side fetch. Forward the incoming `Cookie` header only; never trust a role passed by the browser.
+- Call the policy before application logic. Return HTTP 401 for denied guests, 403 for denied logged-in accounts, and 503 (fail closed) when the policy cannot be checked. Use `Cache-Control: no-store` for decisions and denied responses. Never cache private content as public.
+- For Workers with static assets, configure `assets.run_worker_first = true`, otherwise direct asset URLs can bypass the check. Inspect alternate domains and Worker preview URLs too.
+- Keep shared infrastructure (authentication, Navigation launcher, and the embedded Feedback submission widget) functioning independently of access to their host's UI. Document any intentionally public endpoint explicitly; administrative operations still require their own server-side authorization.
+- A settings change in the Admin Console applies to all subsequent requests after deployment; the game/application remains responsible for its own in-game authorization.
+- Verify with unauthenticated, Standard, Premium and Admin sessions: direct HTML load, a static asset, and at least one API operation. Test policy-service failure and confirm the response is 503, not permissive.
+
+This is a mandatory integration standard for new apps and for existing applications whenever their Worker is modified. Do not mark an app compliant unless the policy check runs before content/API response on the deployed Worker.
