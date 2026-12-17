@@ -37,6 +37,8 @@
   }
   function mount() {
     if (document.getElementById("shaurya-account-widget")) return;
+    const slot = document.getElementById("shaurya-utilities");
+    const docked = !!slot;
     const host = document.createElement("div");
     host.id = "shaurya-account-widget";
     const {theme, accent} = appearance();
@@ -46,6 +48,7 @@
     const shadow = host.attachShadow({ mode: "open" });
     shadow.innerHTML = `<style>
       :host {all:initial;position:fixed;top:18px;right:80px;z-index:2147483001;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--surface:rgba(17,25,46,.48);--trigger:rgba(23,31,51,.58);--edge:rgba(196,181,253,.35);--text:#f0f2fa;--muted:#aab6d1;--field:rgba(23,31,51,.36);--hover:rgba(70,62,100,.55);--accent:var(--account-accent,#c4b5fd);color:var(--text)}
+      :host([data-docked]){position:absolute;top:0;right:56px;left:auto;bottom:auto}
       :host([data-theme="light"]){--surface:rgba(255,255,255,.38);--trigger:rgba(255,255,255,.53);--edge:rgba(29,36,51,.24);--text:#1d2433;--muted:#536077;--field:rgba(255,255,255,.26);--hover:rgba(225,236,231,.70);}
       :host([data-palette="gerry"]){--surface:rgba(245,242,234,.40);--edge:rgba(15,118,110,.32);--field:rgba(255,255,255,.27);--hover:rgba(226,243,240,.68)}
       *,*:before,*:after{box-sizing:border-box}button,input{font:inherit}button{cursor:pointer}
@@ -90,8 +93,10 @@
     let flow = "login", memberData = null, busy = false;
     // The account control travels with Navigation, rather than competing with
     // Navigation's obstacle-scored placement. Both controls remain independent.
+    if (docked) host.dataset.docked = "";
     let lastPosition = "", pendingPlacement = false;
     function place() {
+      if (docked) return; // The host provides a reserved utility slot.
       if (!panel.hidden) return; // Keep the form steady while someone types.
       const width = innerWidth, height = innerHeight;
       const mobile = width <= 480, margin = mobile ? 12 : 24;
@@ -274,7 +279,7 @@
       } catch(error){ say(error instanceof Error ? error.message : "Unable to log out.", true); }
       finally{ busy = false; $(".logout").disabled = false; }
     });
-    document.body.append(host);
+    (slot || document.body).append(host);
     place();
     window.addEventListener("resize", schedulePlacement, { passive:true });
     window.addEventListener("scroll", schedulePlacement, { passive:true, capture:true });
