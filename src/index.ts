@@ -59,7 +59,23 @@ export default {
     const auth = makeAuth(env);
     if (url.pathname.startsWith("/api/conquest/")) {
       if (request.method === "POST" && !origin) return json({ error: "Trusted origin required" }, 403);
-      return cors(await handleConquest(request, () => auth.api.getSession({ headers: request.headers }), env.CONQUEST));
+      // Private Conquest requests carry a verified platform identity, not a cookie.
+      // Enforce Page Access before forwarding the request to that private service.
+      try {
+        const session = await auth.api.getSession({ headers: request.headers });
+        let role: "guest"|"standard"|"premium"|"admin" = "guest";
+        if (session) {
+          const row = await env.DB.prepare("SELECT is_admin,is_premium FROM user_access WHERE user_id=?")
+            .bind(session.user.id).first<{is_admin:number;is_premium:number}>();
+          role = row?.is_admin===1?"admin":row?.is_premium===1?"premium":"standard";
+        }
+        if (!await checkPageAccess(env,"conquest",role)) {
+          return cors(json({error:role==="guest"?"Sign in required":"Conquest access denied"},role==="guest"?401:403));
+        }
+        return cors(await handleConquest(request, () => Promise.resolve(session), env.CONQUEST));
+      } catch {
+        return cors(json({error:"Conquest access permissions temporarily unavailable"},503));
+      }
     }
     if (url.pathname.startsWith("/api/admin/")) {
       // Never expose the admin API via cross-origin JavaScript.
