@@ -13,6 +13,7 @@ export const PAGE_CATALOG = [
   { key:"about", name:"About Me", url:"https://hello.shauryaswebsite.com/" },
   { key:"conquest", name:"Conquest", url:"https://conquest.shauryaswebsites.com/" },
   { key:"soccerpenaltystats", name:"Soccer Penalty Stats", url:"https://github.com/iamshauryashah/soccerpenaltystats" },
+  { key:"naval-battle", name:"Bluewater Fleet Command", url:"https://seas.shauryaswebsites.com/" },
   { key:"admin", name:"Admin Dashboard", url:"https://auth.shauryaswebsites.com/admin" }
 ] as const;
 export type PageKey = (typeof PAGE_CATALOG)[number]["key"];
