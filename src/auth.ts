@@ -68,6 +68,7 @@ export function makeAuth(env: Env) {
       "https://feedback.shauryaswebsites.com",
       "https://secret.shauryaswebsites.com",
       "https://seas.shauryaswebsites.com",
+      "https://equity.shauryaswebsites.com",
       env.BETTER_AUTH_URL
     ]
   });
