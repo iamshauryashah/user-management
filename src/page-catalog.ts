@@ -14,6 +14,7 @@ export const PAGE_CATALOG = [
   { key:"conquest", name:"Conquest", url:"https://conquest.shauryaswebsites.com/" },
   { key:"soccerpenaltystats", name:"Soccer Penalty Stats", url:"https://github.com/iamshauryashah/soccerpenaltystats" },
   { key:"naval-battle", name:"Bluewater Fleet Command", url:"https://seas.shauryaswebsites.com/" },
+  { key:"equivoice", name:"EquiVoice", url:"https://equity.shauryaswebsites.com/" },
   { key:"admin", name:"Admin Dashboard", url:"https://auth.shauryaswebsites.com/admin" }
 ] as const;
 export type PageKey = (typeof PAGE_CATALOG)[number]["key"];
@@ -23,10 +24,10 @@ export type PagePolicy = Record<PageRole, boolean>;
 export const DEFAULT_PAGE_POLICY: PagePolicy = { guest:true, standard:true, premium:true, admin:true };
 export const ADMIN_PAGE_POLICY: PagePolicy = { guest:false, standard:false, premium:false, admin:true };
 export function defaultPolicy(key:string):PagePolicy {
-  return { ...(key === "admin" ? ADMIN_PAGE_POLICY : DEFAULT_PAGE_POLICY) };
+  return { ...((key === "admin" || key === "equivoice") ? ADMIN_PAGE_POLICY : DEFAULT_PAGE_POLICY) };
 }
 export function policyFromRow(key:string, row: { guest:number;standard:number;premium:number;admin:number }|null|undefined):PagePolicy {
-  if(key === "admin")return defaultPolicy(key);
+  if(key === "admin" || key === "equivoice")return defaultPolicy(key);
   if(!row)return defaultPolicy(key);
   return {guest:row.guest === 1, standard:row.standard===1,premium:row.premium===1,admin:row.admin===1};
 }
