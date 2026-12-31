@@ -8,13 +8,13 @@ export async function handlePageAdministration(request:Request,env:Env):Promise<
   if(url.pathname==="/api/admin/pages" && request.method==="GET"){
     const rows=await env.DB.prepare("SELECT page_key,guest,standard,premium,admin FROM page_access").all<Row>();
     const byKey=new Map((rows.results||[]).map(row=>[row.page_key,row]));
-    return reply({pages:PAGE_CATALOG.map(page=>({...page,policy:policyFromRow(page.key,byKey.get(page.key)),locked:page.key==="admin"}))});
+    return reply({pages:PAGE_CATALOG.map(page=>({...page,policy:policyFromRow(page.key,byKey.get(page.key)),locked:page.key==="admin" || page.key==="equivoice"}))});
   }
   const matched=url.pathname.match(/^\/api\/admin\/pages\/([a-z0-9-]+)$/);
   if(!matched || request.method!=="POST")return reply({message:"Not found"},404);
   const key=matched[1];
   if(!PAGE_KEYS.has(key))return reply({message:"Unknown page"},404);
-  if(key==="admin")return reply({message:"Admin dashboard permissions are permanently admin-only"},403);
+  if(key==="admin" || key==="equivoice")return reply({message:"This application is permanently admin-only"},403);
   if(request.headers.get("Origin")!==new URL(env.BETTER_AUTH_URL).origin)return reply({message:"Forbidden origin"},403);
   if(!(request.headers.get("Content-Type")||"").toLowerCase().startsWith("application/json"))return reply({message:"JSON required"},415);
   let parsed:unknown;
@@ -29,7 +29,7 @@ export async function handlePageAdministration(request:Request,env:Env):Promise<
 
 export async function checkPageAccess(env:Env,key:string,role:"guest"|"standard"|"premium"|"admin"):Promise<boolean>{
   if(!PAGE_KEYS.has(key))return false;
-  if(key==="admin")return role==="admin";
+  if(key==="admin" || key==="equivoice")return role==="admin";
   const row=await env.DB.prepare("SELECT guest,standard,premium,admin FROM page_access WHERE page_key=?").bind(key).first<Row>();
   return policyFromRow(key,row)[role];
 }
